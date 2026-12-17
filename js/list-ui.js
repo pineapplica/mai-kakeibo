@@ -23,7 +23,6 @@
   function detailRows(r) {
     const rows = [];
     const money = (v) => K.formatMoney(v, r.currency);
-    rows.push(['支払方法', K.paymentLabel(r, ctx)]);
     if (r.type === 'expense') {
       if (r.discount && r.discount.mode !== 'none') {
         rows.push(['原価', money(r.amount)]);
