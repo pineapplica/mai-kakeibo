@@ -45,5 +45,17 @@
       paymentDetail: 'card-a', store: 'サンプル茶店', fee: 2 }),
     mk({ id: 's-1203-1', date: '2026-12-03', type: 'income', currency: 'TWD', amount: 500,
       categoryId: 'income-refund', paymentType: 'cash' }),
+    mk({ id: 's-1020-1', date: '2026-10-20', type: 'expense', currency: 'JPY', amount: 2200,
+      taxRate: 10, taxAmount: 200, categoryId: 'daily', subCategoryId: 'daily-consumable',
+      paymentType: 'epay', paymentDetail: '楽天ペイ', store: 'サンプルドラッグ',
+      points: { mode: 'later', rate: null, amount: null } }),
+    mk({ id: 's-1008-1', date: '2026-10-08', type: 'expense', currency: 'JPY', amount: 5400,
+      taxRate: 8, taxAmount: 400, categoryId: 'food', subCategoryId: 'food-grocery',
+      paymentType: 'credit', paymentDetail: 'card-c', store: 'サンプルスーパー',
+      points: { mode: 'later', rate: null, amount: null } }),
+    mk({ id: 's-1012-1', date: '2026-10-12', type: 'expense', currency: 'TWD', amount: 350,
+      categoryId: 'food', subCategoryId: 'food-eatout', paymentType: 'credit',
+      paymentDetail: 'card-b', store: 'サンプル食堂(台湾)',
+      points: { mode: 'later', rate: null, amount: null } }),
   ];
 }(typeof self !== 'undefined' ? self : this));

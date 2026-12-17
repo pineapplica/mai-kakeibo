@@ -167,8 +167,8 @@ test('月・通貨での絞り込みと日付の新しい順', () => {
   for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].date >= r[i].date);
 });
 test('月の一覧は新しい順で、通貨の違う記録は混ざらない', () => {
-  assert.deepEqual(list.monthsOf(SAMPLES.filter((x) => x.currency === 'JPY')), ['2026-12', '2026-11']);
-  assert.deepEqual(list.monthsOf(SAMPLES.filter((x) => x.currency === 'TWD')), ['2026-12']);
+  assert.deepEqual(list.monthsOf(SAMPLES.filter((x) => x.currency === 'JPY')), ['2026-12', '2026-11', '2026-10']);
+  assert.deepEqual(list.monthsOf(SAMPLES.filter((x) => x.currency === 'TWD')), ['2026-12', '2026-10']);
 });
 test('日付ごとのグループ化', () => {
   const g = list.groupByDate(list.filterRecords(SAMPLES, { currency: 'JPY', month: '2026-12' }));
@@ -244,6 +244,49 @@ test('統計: 記録がない期間は0', () => {
   assert.equal(st.expenseTotal, 0);
   assert.equal(st.categories.length, 0);
   assert.equal(st.count, 0);
+});
+
+
+// --- 待補ポイント ---
+const pend = require('../js/pending');
+
+test('待補ポイント: 未入力だけを日付の古い順に抽出', () => {
+  const p = pend.pendingRecords(SAMPLES);
+  assert.deepEqual(p.map((r) => r.id), ['s-1008-1', 's-1012-1', 's-1020-1', 's-1217-2']);
+  assert.ok(p.every((r) => r.type === 'expense' && r.points.mode === 'later' && r.points.amount == null));
+});
+test('待補ポイント: 入力済みや「なし」は対象外', () => {
+  assert.ok(!pend.pendingRecords(SAMPLES).some((r) => r.id === 's-1215-1'));
+  assert.equal(pend.pendingRecords([{ id: 'x', date: '2026-01-01', type: 'expense', points: { mode: 'none' } }]).length, 0);
+});
+test('待補ポイント: ポイント数で補填(元の記録は変更しない)', () => {
+  const r = SAMPLES.find((x) => x.id === 's-1217-2');
+  const out = pend.resolvePoints(r, { mode: 'amount', amount: '11' });
+  assert.deepEqual(out.errors, {});
+  assert.deepEqual(out.record.points, { mode: 'amount', rate: null, amount: 11 });
+  assert.equal(r.points.mode, 'later');
+  assert.equal(out.record.amount, r.amount);
+});
+test('待補ポイント: 還元率で補填(率も記録する)', () => {
+  const r = SAMPLES.find((x) => x.id === 's-1008-1');
+  assert.equal(pend.suggestPoints(r, '１'), 54);
+  const out = pend.resolvePoints(r, { mode: 'rate', rate: '1', amount: pend.suggestPoints(r, '1') });
+  assert.deepEqual(out.record.points, { mode: 'rate', rate: 1, amount: 54 });
+});
+test('待補ポイント: 「ポイントなし」で確定', () => {
+  const r = SAMPLES.find((x) => x.id === 's-1020-1');
+  const out = pend.resolvePoints(r, { mode: 'none' });
+  assert.deepEqual(out.record.points, { mode: 'none', rate: null, amount: null });
+  assert.equal(pend.pendingRecords([out.record]).length, 0);
+});
+test('待補ポイント: 入力チェック', () => {
+  const r = SAMPLES.find((x) => x.id === 's-1217-2');
+  assert.ok(pend.resolvePoints(r, { mode: 'amount', amount: '' }).errors.amount);
+  assert.ok(pend.resolvePoints(r, { mode: 'amount', amount: '-3' }).errors.amount);
+  assert.ok(pend.resolvePoints(r, { mode: 'rate', rate: '0', amount: '5' }).errors.rate);
+  assert.ok(pend.resolvePoints(r, { mode: 'rate', rate: '101', amount: '5' }).errors.rate);
+  assert.ok(pend.resolvePoints(r, { mode: 'x' }).errors.mode);
+  assert.equal(pend.resolvePoints(r, { mode: 'amount', amount: '0' }).record.points.amount, 0);
 });
 
 console.log('\n' + passed + ' 件のテストが成功しました');

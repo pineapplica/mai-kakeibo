@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>待補ポイント - マイ家計簿</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>マイ家計簿</h1>
+    <nav class="nav" aria-label="ページ">
+      <a href="index.html">入力</a>
+      <a href="list.html">一覧</a>
+      <a href="stats.html">統計</a>
+      <a href="pending.html" aria-current="page">待補ポイント</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="notice">
+      ※ いまは動作確認用です。表示している記録はすべて架空のサンプルです。ここで補填した内容は、ページを再読み込みすると元に戻ります(保存は iCloud 連携のステップで行います)。
+    </p>
+
+    <p class="hint-block"><strong id="count"></strong> ・ 日付の古い順に並んでいます。記録を押すと補填欄が開きます。</p>
+    <p class="done-msg" id="done-msg" role="status" aria-live="polite" hidden></p>
+
+    <ul class="pending-list" id="pending-list"></ul>
+    <p class="hint-block" id="empty" hidden>ポイント未入力の記録はありません。</p>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/list.js"></script>
+  <script src="js/pending.js"></script>
+  <script src="js/sample-records.js"></script>
+  <script src="js/pending-ui.js"></script>
+</body>
+</html>
