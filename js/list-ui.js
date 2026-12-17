@@ -53,8 +53,7 @@
 
     const left = el('div', 'rec-left');
     left.appendChild(el('div', 'rec-cat', K.categoryLabel(r)));
-    const sub = [r.store, K.paymentLabel(r, ctx)].filter(Boolean).join(' / ');
-    if (sub) left.appendChild(el('div', 'rec-sub', sub));
+    if (r.store) left.appendChild(el('div', 'rec-sub', r.store));
 
     const badges = el('div', 'rec-badges');
     if (r.isFixedCost) badges.appendChild(el('span', 'badge', '固定費'));
