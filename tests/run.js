@@ -147,4 +147,54 @@ test('存在しない日付はエラー', () => {
   assert.ok(buildRecord(i, ctx).errors.date);
 });
 
+
+// --- 記録一覧 ---
+const list = require('../js/list');
+global.self = global;
+const sampleSrc = require('node:fs').readFileSync(__dirname + '/../js/sample-records.js', 'utf8');
+new Function('self', sampleSrc)(global);
+const SAMPLES = global.Kakeibo.SAMPLE_RECORDS;
+
+test('実付額: 割引を引き、ポイントは引かない・収入はそのまま', () => {
+  assert.equal(list.netAmount({ type: 'expense', amount: 20000, discount: { mode: 'rate', rate: 10, amount: 2000 }, points: { mode: 'amount', amount: 180 } }), 18000);
+  assert.equal(list.netAmount({ type: 'expense', amount: 1000, discount: { mode: 'none', amount: null } }), 1000);
+  assert.equal(list.netAmount({ type: 'income', amount: 500, discount: null }), 500);
+});
+test('月・通貨での絞り込みと日付の新しい順', () => {
+  const r = list.filterRecords(SAMPLES, { currency: 'JPY', month: '2026-12' });
+  assert.ok(r.length > 0);
+  assert.ok(r.every((x) => x.currency === 'JPY' && x.date.startsWith('2026-12')));
+  for (let i = 1; i < r.length; i++) assert.ok(r[i - 1].date >= r[i].date);
+});
+test('月の一覧は新しい順で、通貨の違う記録は混ざらない', () => {
+  assert.deepEqual(list.monthsOf(SAMPLES.filter((x) => x.currency === 'JPY')), ['2026-12', '2026-11']);
+  assert.deepEqual(list.monthsOf(SAMPLES.filter((x) => x.currency === 'TWD')), ['2026-12']);
+});
+test('日付ごとのグループ化', () => {
+  const g = list.groupByDate(list.filterRecords(SAMPLES, { currency: 'JPY', month: '2026-12' }));
+  assert.equal(g[0].date, '2026-12-17');
+  assert.equal(g[0].records.length, 2);
+});
+test('月の合計(支出は実付額、収入は別)', () => {
+  const s = list.summarize(list.filterRecords(SAMPLES, { currency: 'JPY', month: '2026-12' }));
+  assert.equal(s.expense, 1100 + 3000 + 18000 + 990 + 30000);
+  assert.equal(s.income, 150000);
+});
+test('ポイント未入力の判定', () => {
+  assert.equal(list.hasPendingPoints({ points: { mode: 'later', amount: null } }), true);
+  assert.equal(list.hasPendingPoints({ points: { mode: 'later', amount: 10 } }), false);
+  assert.equal(list.hasPendingPoints({ points: null }), false);
+});
+test('表示用の文字列', () => {
+  assert.equal(list.formatDateLabel('2026-12-17'), '12月17日(木)');
+  assert.equal(list.formatMonthLabel('2026-12'), '2026年12月');
+  assert.equal(list.formatMoney(18000, 'JPY'), '¥18,000');
+  assert.equal(list.formatMoney(120, 'TWD'), 'NT$120');
+  assert.equal(list.categoryLabel(SAMPLES.find((x) => x.id === 's-1217-2')), '食費 > 外食');
+  assert.equal(list.categoryLabel(SAMPLES.find((x) => x.id === 's-1205-1')), '給与');
+});
+test('サンプル記録の分類IDがすべてマスターに存在する', () => {
+  SAMPLES.forEach((r) => assert.ok(!list.categoryLabel(r).includes('不明'), r.id));
+});
+
 console.log('\n' + passed + ' 件のテストが成功しました');

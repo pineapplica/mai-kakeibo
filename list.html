@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>記録一覧 - マイ家計簿</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>マイ家計簿</h1>
+    <nav class="nav" aria-label="ページ">
+      <a href="index.html">入力</a>
+      <a href="list.html" aria-current="page">一覧</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="notice">
+      ※ いまは動作確認用です。表示している記録はすべて架空のサンプルで、実際の記録はまだ読み込めません(iCloud 連携は後のステップで行います)。
+    </p>
+
+    <div class="toolbar">
+      <div class="segmented" role="radiogroup" aria-label="通貨">
+        <label><input type="radio" name="currency" value="JPY" checked><span>日本円 ¥</span></label>
+        <label><input type="radio" name="currency" value="TWD"><span>台湾ドル NT$</span></label>
+      </div>
+      <div class="month-nav">
+        <button type="button" id="month-prev" class="btn-sub" aria-label="前の月">&lsaquo;</button>
+        <strong id="month-label" aria-live="polite"></strong>
+        <button type="button" id="month-next" class="btn-sub" aria-label="次の月">&rsaquo;</button>
+      </div>
+    </div>
+
+    <section class="card summary" id="summary" hidden>
+      <div><span class="hint-block">支出(実付額)</span><strong id="sum-expense"></strong></div>
+      <div><span class="hint-block">収入</span><strong id="sum-income"></strong></div>
+      <p class="hint-block summary-note">実付額は割引後の金額で、ポイント還元は引いていません。ICチャージの補正は統計ページで行います。</p>
+    </section>
+
+    <div id="rec-groups"></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/list.js"></script>
+  <script src="js/sample-records.js"></script>
+  <script src="js/list-ui.js"></script>
+</body>
+</html>

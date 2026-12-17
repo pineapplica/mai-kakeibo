@@ -149,3 +149,45 @@ pre {
   font-size: 0.8rem;
   margin: 0 0 12px;
 }
+
+/* ページ切り替え */
+.nav { display: flex; gap: 8px; margin-top: 8px; }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text); text-decoration: none; font-weight: 600; background: var(--card);
+}
+.nav a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+/* 一覧 */
+.toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.month-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.month-nav strong { font-size: 1.1rem; }
+.month-nav .btn-sub { min-width: 48px; font-size: 1.4rem; padding: 0; }
+.month-nav .btn-sub:disabled { opacity: 0.4; cursor: default; }
+
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding-bottom: 12px; }
+.summary > div { display: flex; flex-direction: column; }
+.summary strong { font-size: 1.2rem; }
+.summary-note { grid-column: 1 / -1; margin: 0; }
+
+.day { margin-bottom: 12px; }
+.day-title { margin: 0 0 6px 4px; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+.rec-list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.rec + .rec { border-top: 1px solid var(--border); }
+.rec-main {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  width: 100%; min-height: 44px; padding: 12px 14px; text-align: left;
+  background: transparent; border: 0; color: var(--text);
+}
+.rec-left { min-width: 0; flex: 1; }
+.rec-cat { font-weight: 600; }
+.rec-sub { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.rec-amount { font-weight: 700; white-space: nowrap; }
+.rec-amount.is-income { color: var(--accent); }
+.rec-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+.badge-warn { color: var(--error); border-color: var(--error); }
+.rec-detail { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 0 14px 12px; font-size: 0.9rem; }
+.rec-detail dt { color: var(--muted); }
+.rec-detail dd { margin: 0; overflow-wrap: anywhere; }
