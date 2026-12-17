@@ -1,0 +1,151 @@
+:root {
+  --bg: #f3f4f6;
+  --card: #ffffff;
+  --text: #1f2933;
+  --muted: #6b7280;
+  --border: #d1d5db;
+  --accent: #2f6f5e;
+  --accent-text: #ffffff;
+  --error: #b42318;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111418;
+    --card: #1b2026;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #374151;
+    --accent: #5fb89f;
+    --accent-text: #0b1512;
+    --error: #ff8a80;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  line-height: 1.5;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.app-header {
+  padding: calc(16px + env(safe-area-inset-top)) 16px 8px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.app-header h1 { margin: 0; font-size: 1.5rem; }
+.app-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px calc(40px + env(safe-area-inset-bottom));
+}
+
+.notice {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 16px 6px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.card h2 { margin: 0 0 8px; font-size: 1rem; }
+
+.field { margin-bottom: 14px; }
+.field label, .field .label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.hint { font-weight: 400; color: var(--muted); font-size: 0.8rem; margin-left: 4px; }
+.hint-block { color: var(--muted); font-size: 0.85rem; margin: 0 0 8px; }
+
+/* iOS Safari は 16px 未満の入力欄でズームするため 16px にしておく */
+input[type="text"], input[type="date"], select, textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible,
+.segmented input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--error); }
+
+.segmented { display: flex; gap: 6px; flex-wrap: wrap; }
+.segmented label { margin: 0; flex: 1 1 0; min-width: 0; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented span {
+  display: block;
+  text-align: center;
+  padding: 10px 8px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.segmented input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.check { display: flex !important; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.check input { width: 22px; height: 22px; }
+
+.tag-row { display: flex; gap: 8px; }
+.tag-row input { flex: 1; }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 8px 0 0; }
+.tags li {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 0.9rem;
+}
+.tags button {
+  border: 0; background: transparent; color: var(--muted);
+  font-size: 1.1rem; line-height: 1; min-width: 32px; min-height: 32px; cursor: pointer;
+}
+
+button { font: inherit; cursor: pointer; }
+.btn-main, .btn-sub {
+  min-height: 44px; border-radius: 8px; padding: 0 18px; font-weight: 700;
+}
+.btn-main { background: var(--accent); color: var(--accent-text); border: 0; flex: 1; }
+.btn-sub { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.actions { display: flex; gap: 8px; margin: 4px 0 12px; }
+
+.error { color: var(--error); font-size: 0.85rem; margin: 4px 0 0; }
+.form-error { font-weight: 600; }
+
+pre {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-x: auto;
+  font-size: 0.8rem;
+  margin: 0 0 12px;
+}

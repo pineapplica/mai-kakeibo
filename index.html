@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>マイ家計簿</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>マイ家計簿</h1>
+    <p class="app-sub">入力フォーム(開発中)</p>
+  </header>
+
+  <main>
+    <p class="notice">
+      ※ いまは動作確認用です。「保存」を押しても記録は保存されず、下にプレビューが表示されるだけです。
+      ここに表示されているカード名やタグはすべてサンプルです。
+    </p>
+
+    <form id="entry-form" novalidate autocomplete="off">
+
+      <!-- 基本 -->
+      <section class="card">
+        <h2>基本</h2>
+
+        <div class="field">
+          <label for="f-date">日付</label>
+          <input type="date" id="f-date" name="date" required>
+          <p class="error" data-error-for="date" hidden></p>
+        </div>
+
+        <div class="field">
+          <span class="label">収支区分</span>
+          <div class="segmented" role="radiogroup" aria-label="収支区分">
+            <label><input type="radio" name="type" value="expense" checked><span>支出</span></label>
+            <label><input type="radio" name="type" value="income"><span>収入</span></label>
+          </div>
+          <p class="error" data-error-for="type" hidden></p>
+        </div>
+
+        <div class="field">
+          <span class="label">通貨</span>
+          <div class="segmented" role="radiogroup" aria-label="通貨">
+            <label><input type="radio" name="currency" value="JPY" checked><span>日本円 ¥</span></label>
+            <label><input type="radio" name="currency" value="TWD"><span>台湾ドル NT$</span></label>
+          </div>
+          <p class="error" data-error-for="currency" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="f-amount">金額<span class="hint">(税込)</span></label>
+          <input type="text" id="f-amount" name="amount" inputmode="numeric" placeholder="例: 1,100" required>
+          <p class="error" data-error-for="amount" hidden></p>
+        </div>
+      </section>
+
+      <!-- 消費税(支出で、通貨が日本円のときだけ表示) -->
+      <section class="card" id="sec-tax" hidden>
+        <h2>消費税</h2>
+        <div class="field">
+          <label for="f-tax-rate">税率</label>
+          <select id="f-tax-rate" name="taxRate"></select>
+          <p class="error" data-error-for="taxRate" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-tax-amount">消費税額<span class="hint">(自動計算・修正できます。空にすると自動計算に戻ります)</span></label>
+          <input type="text" id="f-tax-amount" name="taxAmount" inputmode="numeric">
+          <p class="error" data-error-for="taxAmount" hidden></p>
+        </div>
+      </section>
+
+      <!-- 分類 -->
+      <section class="card">
+        <h2>分類</h2>
+        <div class="field">
+          <label for="f-category">大分類</label>
+          <select id="f-category" name="categoryId"></select>
+          <p class="error" data-error-for="categoryId" hidden></p>
+        </div>
+        <div class="field" id="field-sub">
+          <label for="f-sub">小分類</label>
+          <select id="f-sub" name="subCategoryId"></select>
+          <p class="error" data-error-for="subCategoryId" hidden></p>
+        </div>
+        <div class="field" id="field-medium" hidden>
+          <span class="label">形式</span>
+          <div class="segmented" role="radiogroup" aria-label="形式">
+            <label><input type="radio" name="medium" value="paper"><span>紙</span></label>
+            <label><input type="radio" name="medium" value="digital"><span>電子</span></label>
+          </div>
+          <p class="error" data-error-for="medium" hidden></p>
+        </div>
+      </section>
+
+      <!-- 支払 -->
+      <section class="card">
+        <h2 id="pay-heading">支払</h2>
+        <div class="field">
+          <label for="f-pay-type" id="pay-type-label">支払方法</label>
+          <select id="f-pay-type" name="paymentType"></select>
+          <p class="error" data-error-for="paymentType" hidden></p>
+        </div>
+        <div class="field" id="field-pay-detail" hidden>
+          <label for="f-pay-detail" id="pay-detail-label">明細</label>
+          <select id="f-pay-detail" name="paymentDetail"></select>
+          <p class="error" data-error-for="paymentDetail" hidden></p>
+        </div>
+        <div class="field" id="field-charged-card" hidden>
+          <label for="f-charged-card">チャージしたICカード</label>
+          <select id="f-charged-card" name="chargedCard"></select>
+          <p class="error" data-error-for="chargedCard" hidden></p>
+        </div>
+        <div class="field" id="field-fee" hidden>
+          <label for="f-fee">海外手数料<span class="hint" id="fee-hint"></span></label>
+          <input type="text" id="f-fee" name="fee" inputmode="numeric">
+          <p class="error" data-error-for="fee" hidden></p>
+        </div>
+      </section>
+
+      <!-- ポイント・割引(支出のみ) -->
+      <section class="card" id="sec-benefit">
+        <h2>ポイント・割引</h2>
+
+        <div class="field">
+          <span class="label">ポイント還元</span>
+          <div class="segmented" role="radiogroup" aria-label="ポイント還元の有無">
+            <label><input type="radio" name="pointsPresence" value="none" checked><span>なし</span></label>
+            <label><input type="radio" name="pointsPresence" value="some"><span>あり</span></label>
+          </div>
+        </div>
+        <div id="points-detail" hidden>
+          <div class="field">
+            <span class="label">入力方法</span>
+            <div class="segmented" role="radiogroup" aria-label="ポイントの入力方法">
+              <label><input type="radio" name="pointsMode" value="amount" checked><span>数で入力</span></label>
+              <label><input type="radio" name="pointsMode" value="rate"><span>率で計算</span></label>
+              <label><input type="radio" name="pointsMode" value="later"><span>あとで計算</span></label>
+            </div>
+            <p class="error" data-error-for="pointsMode" hidden></p>
+          </div>
+          <div class="field" id="field-points-rate" hidden>
+            <label for="f-points-rate">還元率<span class="hint">(%)</span></label>
+            <input type="text" id="f-points-rate" name="pointsRate" inputmode="decimal" placeholder="例: 1.5">
+            <p class="error" data-error-for="pointsRate" hidden></p>
+          </div>
+          <div class="field" id="field-points-amount">
+            <label for="f-points-amount">ポイント数<span class="hint" id="points-hint"></span></label>
+            <input type="text" id="f-points-amount" name="pointsAmount" inputmode="numeric">
+            <p class="error" data-error-for="pointsAmount" hidden></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">割引</span>
+          <div class="segmented" role="radiogroup" aria-label="割引の有無">
+            <label><input type="radio" name="discountPresence" value="none" checked><span>なし</span></label>
+            <label><input type="radio" name="discountPresence" value="some"><span>あり</span></label>
+          </div>
+        </div>
+        <div id="discount-detail" hidden>
+          <div class="field">
+            <span class="label">入力方法</span>
+            <div class="segmented" role="radiogroup" aria-label="割引の入力方法">
+              <label><input type="radio" name="discountMode" value="amount" checked><span>額で入力</span></label>
+              <label><input type="radio" name="discountMode" value="rate"><span>率で計算</span></label>
+            </div>
+            <p class="error" data-error-for="discountMode" hidden></p>
+          </div>
+          <div class="field" id="field-discount-rate" hidden>
+            <label for="f-discount-rate">割引率<span class="hint">(%)</span></label>
+            <input type="text" id="f-discount-rate" name="discountRate" inputmode="decimal" placeholder="例: 10">
+            <p class="error" data-error-for="discountRate" hidden></p>
+          </div>
+          <div class="field" id="field-discount-amount">
+            <label for="f-discount-amount">割引額<span class="hint" id="discount-hint"></span></label>
+            <input type="text" id="f-discount-amount" name="discountAmount" inputmode="numeric">
+            <p class="error" data-error-for="discountAmount" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 詳細 -->
+      <section class="card">
+        <h2>詳細</h2>
+        <div class="field">
+          <label for="f-store">店名</label>
+          <input type="text" id="f-store" name="store">
+        </div>
+
+        <div class="field">
+          <label for="f-tag-input">タグ<span class="hint">(複数つけられます。Enter で追加)</span></label>
+          <div class="tag-row">
+            <input type="text" id="f-tag-input" list="tag-suggestions" enterkeyhint="done">
+            <button type="button" id="btn-add-tag" class="btn-sub">追加</button>
+          </div>
+          <datalist id="tag-suggestions"></datalist>
+          <ul class="tags" id="tag-list" aria-label="つけたタグ"></ul>
+        </div>
+
+        <div class="field" id="field-fixed">
+          <label class="check"><input type="checkbox" id="f-fixed" name="isFixedCost"><span>固定費</span></label>
+        </div>
+
+        <div class="field">
+          <label for="f-memo">メモ</label>
+          <textarea id="f-memo" name="memo" rows="3"></textarea>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="btn-main">保存(プレビュー)</button>
+        <button type="button" id="btn-reset" class="btn-sub">クリア</button>
+      </div>
+      <p class="error form-error" id="form-error" role="alert" hidden></p>
+    </form>
+
+    <section class="card" id="preview" hidden>
+      <h2>プレビュー</h2>
+      <p class="hint-block">フォームの入力が、どのような記録データになるかを表示しています。</p>
+      <pre id="preview-json"></pre>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/record.js"></script>
+  <script src="js/form.js"></script>
+</body>
+</html>
