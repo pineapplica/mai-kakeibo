@@ -191,3 +191,25 @@ pre {
 .rec-detail { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; padding: 0 14px 12px; font-size: 0.9rem; }
 .rec-detail dt { color: var(--muted); }
 .rec-detail dd { margin: 0; overflow-wrap: anywhere; }
+
+/* 統計 */
+.range { display: flex; align-items: flex-end; gap: 8px; }
+.range .field { flex: 1; margin-bottom: 0; min-width: 0; }
+.range-sep { padding-bottom: 12px; color: var(--muted); }
+.summary strong.is-neg, .bar-val.is-neg { color: var(--error); }
+
+.bars { list-style: none; margin: 0; padding: 0; }
+.bar-item + .bar-item { border-top: 1px solid var(--border); }
+.bar-main {
+  display: block; width: 100%; padding: 10px 0; text-align: left;
+  background: transparent; border: 0; color: var(--text); min-height: 44px;
+}
+.bar-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.bar-name { font-weight: 600; }
+.bar-val { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar-track { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; min-width: 0; }
+.sub-list { list-style: none; margin: 0 0 10px; padding: 0 0 0 12px; border-left: 3px solid var(--border); }
+.sub-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 0.9rem; color: var(--muted); }
+.sub-row span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub-correction { color: var(--error); }

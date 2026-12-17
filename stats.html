@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>統計 - マイ家計簿</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>マイ家計簿</h1>
+    <nav class="nav" aria-label="ページ">
+      <a href="index.html">入力</a>
+      <a href="list.html">一覧</a>
+      <a href="stats.html" aria-current="page">統計</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="notice">
+      ※ いまは動作確認用です。表示している数字はすべて架空のサンプル記録から計算したもので、実際の記録はまだ読み込めません(iCloud 連携は後のステップで行います)。
+    </p>
+
+    <div class="toolbar">
+      <div class="segmented" role="radiogroup" aria-label="通貨">
+        <label><input type="radio" name="currency" value="JPY" checked><span>日本円 ¥</span></label>
+        <label><input type="radio" name="currency" value="TWD"><span>台湾ドル NT$</span></label>
+      </div>
+      <div class="range">
+        <div class="field">
+          <label for="range-from">開始月</label>
+          <select id="range-from"></select>
+        </div>
+        <span class="range-sep" aria-hidden="true">〜</span>
+        <div class="field">
+          <label for="range-to">終了月</label>
+          <select id="range-to"></select>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint-block" id="empty" hidden>この通貨の記録はまだありません。</p>
+
+    <div id="stats-body" hidden>
+      <section class="card summary" aria-label="合計">
+        <div><span class="hint-block">支出(実付額)</span><strong id="st-expense"></strong></div>
+        <div><span class="hint-block">収入</span><strong id="st-income"></strong></div>
+        <div><span class="hint-block">収支(収入 − 支出)</span><strong id="st-balance"></strong></div>
+        <div><span class="hint-block">うち固定費</span><strong id="st-fixed"></strong></div>
+        <div><span class="hint-block">海外手数料(別集計)</span><strong id="st-fee"></strong></div>
+        <p class="hint-block summary-note">支出は割引後の金額で、ポイント還元は引いていません。海外手数料は支出に含めず、別に集計しています。</p>
+      </section>
+
+      <section class="card" aria-label="分類別の支出">
+        <h2>分類別の支出</h2>
+        <ul class="bars" id="bars"></ul>
+        <p class="hint-block" id="ic-note" hidden></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/list.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/sample-records.js"></script>
+  <script src="js/stats-ui.js"></script>
+</body>
+</html>

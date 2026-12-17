@@ -197,4 +197,53 @@ test('サンプル記録の分類IDがすべてマスターに存在する', () 
   SAMPLES.forEach((r) => assert.ok(!list.categoryLabel(r).includes('不明'), r.id));
 });
 
+
+// --- 統計 ---
+const { computeStats } = require('../js/stats');
+const cat = (st, id) => st.categories.find((c) => c.id === id);
+
+test('統計: 12月(円)の支出・収入・収支・固定費', () => {
+  const st = computeStats(SAMPLES, { currency: 'JPY', from: '2026-12', to: '2026-12' });
+  assert.equal(st.expenseTotal, 53090);
+  assert.equal(st.incomeTotal, 150000);
+  assert.equal(st.balance, 150000 - 53090);
+  assert.equal(st.fixedTotal, 30000);
+  assert.equal(cat(st, 'leisure').amount, 18000); // 割引後の実付額
+  assert.equal(st.categories[0].id, 'housing');   // 金額の大きい順
+});
+test('統計: ICチャージ補正で、その月の交通費が負になることがある', () => {
+  const st = computeStats(SAMPLES, { currency: 'JPY', from: '2026-11', to: '2026-11' });
+  assert.equal(cat(st, 'transport').amount, -540);
+  assert.equal(cat(st, 'food').amount, 540);
+  assert.equal(st.expenseTotal, 0);
+  assert.equal(cat(st, 'transport').share, null);
+});
+test('統計: 複数月ではIC補正が相殺され、合計は補正の有無で変わらない', () => {
+  const st = computeStats(SAMPLES, { currency: 'JPY', from: '2026-11', to: '2026-12' });
+  assert.equal(cat(st, 'transport').amount, 3000 - 540);
+  assert.equal(cat(st, 'food').amount, 1100 + 540);
+  assert.equal(st.expenseTotal, 53090);
+  assert.equal(st.icCorrection, -540);
+});
+test('統計: 通貨は混ざらず、手数料は分類に入れず別集計', () => {
+  const st = computeStats(SAMPLES, { currency: 'TWD', from: '2026-12', to: '2026-12' });
+  assert.equal(st.expenseTotal, 120);
+  assert.equal(st.feeTotal, 2);
+  assert.equal(st.incomeTotal, 500);
+  assert.equal(st.categories.length, 1);
+  assert.equal(computeStats(SAMPLES, { currency: 'JPY', from: '2026-12', to: '2026-12' }).feeTotal, 0);
+});
+test('統計: 小分類は金額の大きい順、占有率の合計は100%', () => {
+  const st = computeStats(SAMPLES, { currency: 'JPY', from: '2026-12', to: '2026-12' });
+  const total = st.categories.reduce((a, c) => a + (c.share || 0), 0);
+  assert.ok(Math.abs(total - 1) < 1e-9);
+  assert.equal(cat(st, 'housing').subs[0].name, '家賃');
+});
+test('統計: 記録がない期間は0', () => {
+  const st = computeStats(SAMPLES, { currency: 'JPY', from: '2025-01', to: '2025-01' });
+  assert.equal(st.expenseTotal, 0);
+  assert.equal(st.categories.length, 0);
+  assert.equal(st.count, 0);
+});
+
 console.log('\n' + passed + ' 件のテストが成功しました');
